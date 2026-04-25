@@ -1,0 +1,754 @@
+Excellent. Now your thinking is **exactly like a product owner**.
+You are no longer “making a form” — you are designing a **Petrol Pump Shift Accounting System**.
+
+Below is a **complete Product Requirement Document (PRD)** you can directly use to build this.
+
+---
+
+# 🧾 PRODUCT REQUIREMENT DOCUMENT (PRD)
+
+## Product: **Samruddhi Petroleum DSM Shift Management System**
+
+---
+
+## 🎯 1. Goal of the System
+
+Digitize the DSM Shift Checkout Sheet into a:
+
+> **Real-time shift accounting, reconciliation, audit and analytics platform**
+
+Used by:
+
+* DSM (data entry)
+* Manager (view & audit)
+* Admin (control, edit, analytics)
+
+---
+
+## 👥 2. User Roles
+
+| Role    | Permissions                                             |
+| ------- | ------------------------------------------------------- |
+| DSM     | Create shift, enter data, upload receipts, submit shift |
+| Manager | View all shifts, receipts, analytics dashboard          |
+| Admin   | Add DSMs, edit any shift, full analytics, config system |
+
+---
+
+## ⛽ 3. Fixed Petrol Pump Configuration (pre-configured by Admin)
+
+* DU1 → Point 1, Point 2
+* DU2 → Point 3, Point 4
+* MDU → HSD only
+
+DSM should **not** configure this.
+
+---
+
+# 🔄 4. COMPLETE DSM USER FLOW (SHIFT FLOW)
+
+This is the heart of the app.
+
+---
+
+## 🟩 Screen 1 — Login
+
+* DSM ID
+* Password
+* Change password option
+
+---
+
+## 🟩 Screen 2 — Start Shift
+
+Fields:
+
+* Date In
+* Time In
+* Shift Number (1/2/3)
+* QR / Scanner Number
+
+Button: **Start Shift**
+
+Creates: `Shift Report ID`
+
+---
+
+## 🟩 Screen 3 — Section A: Nozzle Readings (Sales Entry)
+
+> Dynamic, not fixed rows
+
+Initially show **1 Point Entry Card**
+
+Each card:
+
+| Field           | Input               |
+| --------------- | ------------------- |
+| Point No        | Dropdown (1–4)      |
+| Fuel            | Dropdown (HSD / MS) |
+| Opening Reading | Number              |
+| Closing Reading | Number              |
+| Rate            | Number              |
+
+Auto-calc:
+
+* Qty = Closing − Opening
+* Amount = Qty × Rate
+
+Button: **+ Add Point**
+
+As DSM adds more, system keeps:
+
+👉 Running **Total Sales Amount [A]**
+
+---
+
+## 🟦 Screen 4 — Section B: Cash Drops (very important logic)
+
+DSM can deposit cash anytime during shift.
+
+This is NOT end-of-shift.
+
+### Drop Card
+
+| Field                                     | Input          |
+| ----------------------------------------- | -------------- |
+| Denominations (500,200,100,50,20,10,coin) | Count          |
+| Auto total                                | Calculated     |
+| Time of drop                              | Auto timestamp |
+
+Button: **+ Add Drop**
+
+All drops accumulate into:
+
+👉 **Total Cash from Drops**
+
+---
+
+## 🟨 Screen 5 — Section C: Other Payments
+
+This section is dynamic entries.
+
+---
+
+### 🔹 C1 — QR / PhonePe / Scanner
+
+* Enter total amount
+* Upload screenshot/photo
+
+---
+
+### 🔹 C2 — Swipe Cards
+
+Two buttons:
+
+* * Add Debit Card Transaction
+* * Add Credit Card Transaction
+
+Each entry:
+
+| Amount | Photo Upload | Time auto |
+
+All summed to: **Total Card Amount**
+
+---
+
+### 🔹 C3 — Fleet Transactions (multiple)
+
+Each entry:
+
+| Amount | Photo | Time |
+
+Summed to: **Total Fleet**
+
+---
+
+### 🔹 C4 — Party Credit (multiple)
+
+Each entry:
+
+| Party Name | Amount | Photo |
+
+Summed to: **Total Party Credit**
+
+---
+
+## 🟧 Screen 6 — MDU Entry (optional)
+
+If DSM handles MDU that shift:
+
+| Opening | Closing | Qty auto |
+| Cash | Online | Credit |
+| Photo upload |
+
+---
+
+## 🟥 Screen 7 — End Shift Reconciliation
+
+System calculates:
+
+```
+[A] Total Sales
+Cash from Drops
+QR
+Card
+Fleet
+Party Credit
+MDU
+
+[B] Total Collected
+
+Difference = B - A
+```
+
+Show big colored box:
+
+* Green if 0
+* Red if mismatch
+
+---
+
+## ✍️ Screen 8 — Authentic “Signature”
+
+Digital signature is hard for DSM.
+
+Use this instead (very effective in real systems):
+
+DSM must:
+
+1. Tick checkbox: “I confirm this data is correct”
+2. Re-enter password
+3. System stores:
+
+   * DSM ID
+   * Timestamp
+   * IP address
+   * Device info
+
+This is legally stronger than a scribble signature.
+
+---
+
+## 🔒 After Submit
+
+DSM cannot edit.
+
+---
+
+# 🧑‍💼 5. MANAGER / ADMIN FLOW
+
+---
+
+## Dashboard (PowerBI like)
+
+### Cards on top
+
+* Today Total Sales
+* Today Total Collection
+* Total Difference
+* Total Cash
+* Total Digital
+
+---
+
+### Charts
+
+* Sales by Fuel (HSD vs MS)
+* Sales by Point
+* Sales by Shift
+* Payment mode distribution
+* DSM with highest differences
+* Party credit trends
+* Fleet usage trends
+
+---
+
+### Table
+
+| Date | Shift | DSM | Sales | Collected | Diff | View |
+
+Red highlight if difference ≠ 0
+
+---
+
+## Shift Detail View
+
+Exact digital replica of paper sheet:
+
+* All point entries
+* Drops with timestamps
+* All receipts visible
+* Edit option (admin only)
+
+---
+
+## DSM Management (Admin)
+
+* Add DSM
+* Reset password
+* Activate/Deactivate DSM
+
+---
+
+## 🗂️ 6. Image Storage (very important)
+
+Use:
+
+> ✅ Cloudinary or Firebase Storage or AWS S3
+
+DB stores only image URL.
+
+---
+
+## 🌐 7. Language Option
+
+Add toggle:
+
+* English
+* Marathi
+* Hindi
+
+(very important for DSM usability)
+
+---
+
+# 🧠 8. INSIGHTS ADMIN CAN SEE
+
+This is where your app becomes powerful.
+
+Admin can see:
+
+* Which shift has max mismatch
+* Which DSM makes frequent errors
+* Which point sells most fuel
+* Which payment mode dominates
+* Monthly party credits
+* Fleet trends
+* MDU performance
+* Peak sales hours
+* Rate change impact
+
+This is real analytics.
+
+---
+
+# 🧱 9. DATABASE DESIGN (high level)
+
+Tables:
+
+* users
+* shifts
+* nozzle_entries
+* cash_drops
+* qr_entries
+* card_entries
+* fleet_entries
+* party_credit_entries
+* mdu_entries
+* images
+
+---
+
+# 📤 10. Excel Sheet Requirement
+
+After every shift submission:
+
+System auto-appends row into master Excel.
+
+Also admin can export any date range to Excel.
+
+---
+
+# 🛠 11. Recommended Tech Stack (very important)
+
+You said React + Node earlier — perfect.
+
+### Frontend
+
+* React + Tailwind
+* i18n for language
+
+### Backend
+
+* Node.js + Express
+
+### Database
+
+* PostgreSQL (very structured data)
+
+### Image Storage
+
+* Cloudinary
+
+### Excel
+
+* SheetJS (xlsx) to generate files
+
+### Charts
+
+* Recharts / Chart.js
+
+### Auth
+
+* JWT based login
+
+---
+
+# 🎨 12. UI Principles
+
+* Card based UI
+* Big buttons
+* Very less typing
+* Mobile friendly (DSM may use phone)
+* Step-by-step sections (like wizard)
+
+---
+
+# 🧩 13. Why this design works
+
+Because it follows **how DSM thinks while filling paper**, not how developers think.
+
+---
+
+## ✅ Final Understanding
+
+You are building:
+
+> A Shift Reconciliation, Audit, Receipt Management & Analytics System for Petrol Pumps.
+
+This is a **very strong final year / real startup level project**.
+
+---
+
+### Next best step
+
+We should now design:
+
+👉 **Exact screen wireframes (how each screen looks)**
+
+This will make development 5× easier.
+Perfect. Now we convert the PRD into **actual screens you can directly implement in React**.
+
+These are **low-fidelity wireframes** (structure, layout, placement).
+You can give this to any developer/designer and they can build the UI.
+
+Design principles for DSM screens:
+
+* Big inputs
+* Card layout
+* Step-by-step
+* Very less clutter
+* Mobile-first
+
+---
+
+# 🟩 SCREEN 1 — Login
+
+```
+ ------------------------------------------------
+| Samruddhi Petroleum - DSM Login              |
+|----------------------------------------------|
+|  DSM ID                                     |
+|  [______________]                           |
+|                                              |
+|  Password                                   |
+|  [______________]                           |
+|                                              |
+|  ( Login )                                  |
+|                                              |
+|  Change Password                            |
+ ------------------------------------------------
+```
+
+---
+
+# 🟩 SCREEN 2 — Start Shift
+
+```
+ ------------------------------------------------
+| Start New Shift                              |
+|----------------------------------------------|
+| Date In        [  dd/mm/yyyy  ]             |
+| Time In        [  hh:mm  ]                  |
+| Shift Number   [ 1 ▼ ]                      |
+| QR Scanner No  [__________]                 |
+|                                              |
+|           ( Start Shift )                   |
+ ------------------------------------------------
+```
+
+Creates Shift ID.
+
+---
+
+# 🟦 SCREEN 3 — Section A: Nozzle Readings (Sales)
+
+Top bar always visible:
+
+```
+Shift: 2 | DSM: Ramesh | Running Sales: ₹ 0
+```
+
+### Point Entry Card
+
+```
+ ------------------------------------------------
+| Point Entry #1                               |
+|----------------------------------------------|
+| Point No   [1 ▼]     Fuel [HSD ▼]           |
+| Opening    [______]   Closing [______]      |
+| Rate       [______]                          |
+|                                              |
+| Qty: 0 L        Amount: ₹0                  |
+ ------------------------------------------------
+```
+
+Button below cards:
+
+```
+( + Add Point )
+```
+
+As cards added → Running Total Sales updates live.
+
+---
+
+# 🟨 SCREEN 4 — Section B: Cash Drops
+
+```
+ ------------------------------------------------
+| Cash Drop #1        Time: 11:24 AM          |
+|----------------------------------------------|
+| 500 x [ ]   200 x [ ]   100 x [ ]          |
+| 50  x [ ]   20  x [ ]   10  x [ ]          |
+| Coins [____]                                |
+|                                              |
+| Drop Total: ₹ 0                             |
+ ------------------------------------------------
+```
+
+Button:
+
+```
+( + Add Another Drop )
+```
+
+Top right:
+
+```
+Total Cash From Drops: ₹ xxxx
+```
+
+---
+
+# 🟧 SCREEN 5 — Section C: Other Payments
+
+## C1 — QR / PhonePe
+
+```
+ ------------------------------------------------
+| QR / PhonePe Total                           |
+|----------------------------------------------|
+| Amount [________]                            |
+| Upload Screenshot [ Upload ]                 |
+ ------------------------------------------------
+```
+
+---
+
+## C2 — Card Transactions
+
+Buttons:
+
+```
+( + Debit Card )   ( + Credit Card )
+```
+
+Each card entry:
+
+```
+ ------------------------------------------------
+| Debit Card Entry       Time: 3:12 PM        |
+| Amount [______]                               |
+| Upload Slip [ Upload ]                        |
+ ------------------------------------------------
+```
+
+Top shows:
+
+```
+Total Card Amount: ₹ xxxx
+```
+
+---
+
+## C3 — Fleet Entries
+
+```
+( + Add Fleet Transaction )
+```
+
+```
+ ------------------------------------------------
+| Fleet Entry                                  |
+| Amount [_____]   Upload [ ]                  |
+ ------------------------------------------------
+```
+
+Total fleet on top.
+
+---
+
+## C4 — Party Credit
+
+```
+( + Add Party Credit )
+```
+
+```
+ ------------------------------------------------
+| Party Credit                                 |
+| Party Name [________]                        |
+| Amount     [________]                        |
+| Upload Slip [ Upload ]                       |
+ ------------------------------------------------
+```
+
+Total party credit on top.
+
+---
+
+# 🟪 SCREEN 6 — MDU Entry (Optional)
+
+Toggle on top:
+
+```
+[ ] This shift includes MDU sales
+```
+
+If checked:
+
+```
+ ------------------------------------------------
+| MDU Entry                                    |
+|----------------------------------------------|
+| Opening [____]   Closing [____]              |
+| Qty auto                                     |
+|                                              |
+| Cash [____]  Online [____]  Credit [____]   |
+| Upload Receipt [ ]                           |
+ ------------------------------------------------
+```
+
+---
+
+# 🟥 SCREEN 7 — End Shift Reconciliation
+
+Big summary screen.
+
+```
+ ------------------------------------------------
+| Shift Summary                                |
+|----------------------------------------------|
+| Total Sales (A)           ₹ 12,450          |
+| Cash from Drops           ₹ 6,000           |
+| QR                        ₹ 2,500           |
+| Card                      ₹ 1,200           |
+| Fleet                     ₹   500           |
+| Party Credit              ₹   300           |
+| MDU                       ₹ 1,950           |
+|----------------------------------------------|
+| Total Collected (B)       ₹ 12,450         |
+| Difference (B - A)        ₹ 0              |
+ ------------------------------------------------
+```
+
+Color box:
+
+* Green if 0
+* Red if not
+
+---
+
+# ✍️ SCREEN 8 — Confirmation (Signature Alternative)
+
+```
+[✓] I confirm the above data is correct
+
+Re-enter Password: [__________]
+
+( Submit Shift )
+```
+
+After submit → read-only.
+
+---
+
+# 🧑‍💼 MANAGER / ADMIN DASHBOARD
+
+## Top Cards
+
+```
+Today Sales | Today Collection | Difference | Cash | Digital
+```
+
+## Charts
+
+* Sales by Shift (bar)
+* HSD vs MS (pie)
+* Payment mode (pie)
+* Point-wise sales (bar)
+
+## Table
+
+```
+Date | Shift | DSM | Sales | Collected | Diff | View
+```
+
+Red rows for mismatch.
+
+---
+
+# 🔍 SHIFT DETAIL VIEW (for admin/manager)
+
+This page looks like **digital version of your paper sheet**:
+
+* All point entries
+* All drops with time
+* All receipts viewable
+* Edit button (admin only)
+
+---
+
+# 🌍 Language Toggle (top right)
+
+```
+EN | मराठी | हिंदी
+```
+
+---
+
+# 🎨 UI Style Guidance
+
+* Use cards
+* White background
+* Light shadows
+* Big buttons
+* Step progress bar on top:
+
+```
+Start → Sales → Cash → Payments → MDU → Summary
+```
+
+---
+
+This wireframe is now **ready to be converted directly into React components**.
+
+---
+
+### Next step (very powerful)
+
+We should now design:
+
+👉 **Database schema (tables & relations)** exactly matching these screens.
+MOBILE FRIENDLY UI 

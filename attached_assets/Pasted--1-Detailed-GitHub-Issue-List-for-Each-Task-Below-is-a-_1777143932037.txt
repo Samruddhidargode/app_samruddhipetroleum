@@ -1,0 +1,340 @@
+
+
+### 1. Detailed GitHub Issue List for Each Task
+
+Below is a breakdown of tasks into GitHub issues, assigned to each team member. Each issue includes a title, description, subtasks, and acceptance criteria. These can be created as GitHub issues in the repo, with labels like frontend, backend, `supabase`, `design`, `testing`.
+
+#### Samruddhi's Tasks
+**Issue #1: Setup Flutter Project Structure and Navigation**  
+- **Description**: Initialize the Flutter app with proper folder structure, routing, and role-based navigation guards. Ensure consistent theme application across screens.  
+- **Subtasks**:  
+  - Create Flutter project with `flutter create samruddhi_petroleum_app`.  
+  - Set up folder structure: `lib/screens/`, `lib/widgets/`, `lib/models/`, `lib/services/`, `lib/utils/`.  
+  - Implement GoRouter for navigation with role-based guards (e.g., DSM routes vs. Admin routes).  
+  - Define global theme data with the specified color palette.  
+  - Add splash screen and role selection screen.  
+- **Acceptance Criteria**: App builds without errors; navigation works for all roles; theme is applied consistently; no hardcoded colors outside theme.
+
+**Issue #2: Authentication Integration with Supabase**  
+- **Description**: Integrate Supabase Auth for login/logout, handle role-based sessions, and secure token storage.  
+- **Subtasks**:  
+  - Add Supabase Flutter package and configure with environment variables.  
+  - Implement login screen with role selection (DSM, MANAGER, ADMIN).  
+  - Handle auth state changes and redirect to appropriate dashboards.  
+  - Store auth tokens securely using Flutter Secure Storage.  
+  - Add logout functionality and session persistence.  
+- **Acceptance Criteria**: Users can login/logout; roles are enforced; tokens persist across app restarts; error handling for invalid credentials.
+
+**Issue #3: Role-Based Route Guarding and UI Consistency**  
+- **Description**: Ensure routes are protected by roles and UI elements (buttons, menus) adapt based on user role.  
+- **Subtasks**:  
+  - Create a route guard middleware using GoRouter.  
+  - Hide/show UI elements based on role (e.g., Admin-only settings).  
+  - Implement consistent button styles, cards, and layouts using the theme.  
+  - Add role badges and icons throughout the app.  
+- **Acceptance Criteria**: Unauthorized roles cannot access restricted screens; UI adapts correctly; no role-specific bugs in navigation.
+
+#### Shravni's Tasks
+**Issue #4: DSM Shift Workflow Screens**  
+- **Description**: Build screens for the DSM shift process: start shift, nozzle entry, cash drop, payments, summary.  
+- **Subtasks**:  
+  - Create `ShiftStartScreen`: date/time input, shift number, QR scanner.  
+  - Create `NozzleEntryScreen`: fuel type, opening/closing readings, calculations.  
+  - Create `CashDropScreen`: denomination inputs, total calculation.  
+  - Create `PaymentEntryScreen`: QR, card, fleet, party credits.  
+  - Create `ShiftSummaryScreen`: totals review, discrepancy display.  
+- **Acceptance Criteria**: All screens render correctly; data flows between screens; calculations are accurate; offline draft saving works.
+
+**Issue #5: Draft/Save Shift State and Local Persistence**  
+- **Description**: Implement local storage for active shift drafts, allowing DSMs to save progress and resume.  
+- **Subtasks**:  
+  - Use SharedPreferences or Hive for local storage.  
+  - Save draft data on each screen change.  
+  - Load draft on app start if shift is active.  
+  - Clear draft on successful submit or cancel.  
+  - Handle data validation before saving.  
+- **Acceptance Criteria**: Drafts persist across app closes; data loads correctly; no data loss on crashes; validation prevents invalid saves.
+
+**Issue #6: Shift Summary and Validation**  
+- **Description**: Finalize shift submission with totals validation and optional geofence check.  
+- **Subtasks**:  
+  - Calculate total sales, collected, difference.  
+  - Validate all required fields (readings, photos).  
+  - Integrate geofencing check before submit.  
+  - Submit to Supabase and clear local draft.  
+  - Show success/error messages.  
+- **Acceptance Criteria**: Submission only succeeds with valid data; geofence blocks if outside radius; totals match backend calculations.
+
+#### Bhakti's Tasks
+**Issue #7: Supabase Database Design and Deployment**  
+- **Description**: Design and deploy Supabase Postgres tables based on the schema.  
+- **Subtasks**:  
+  - Create Supabase project and configure database.  
+  - Run SQL migrations for all tables.  
+  - Set up relationships and indexes.  
+  - Configure environment variables for Flutter.  
+  - Test database connectivity.  
+- **Acceptance Criteria**: All tables exist; relationships work; no migration errors; Flutter can connect.
+
+**Issue #8: Row-Level Security and Policies**  
+- **Description**: Implement RLS policies for data access control based on roles.  
+- **Subtasks**:  
+  - Enable RLS on all tables.  
+  - Create policies for DSM (own shifts only), MANAGER (all shifts), ADMIN (all).  
+  - Test policies with different roles.  
+  - Handle image access policies.  
+- **Acceptance Criteria**: Users see only authorized data; policies prevent unauthorized access; no security leaks.
+
+**Issue #9: API Integration for Shift Operations**  
+- **Description**: Build Supabase client methods for CRUD on shifts, entries, and payments.  
+- **Subtasks**:  
+  - Create service classes for shift create/update.  
+  - Implement nozzle, cash, payment entry APIs.  
+  - Handle errors and retries.  
+  - Integrate with geofencing for location data.  
+- **Acceptance Criteria**: All shift operations work via Supabase; data saves correctly; location data stored.
+
+**Issue #10: Geofencing Validation Logic**  
+- **Description**: Implement backend logic for location checks (optional, as it's mobile-side).  
+- **Subtasks**:  
+  - Store station coordinates in Supabase.  
+  - Create function to calculate distance.  
+  - Validate radius on shift submit.  
+  - Return validation result to Flutter.  
+- **Acceptance Criteria**: Location checks work; radius is configurable; accurate distance calculations.
+
+#### Karishma's Tasks
+**Issue #11: Camera-Only Image Capture**  
+- **Description**: Implement camera capture for opening/closing photos, no gallery access.  
+- **Subtasks**:  
+  - Add camera package to Flutter.  
+  - Create `PhotoCaptureScreen` with camera preview.  
+  - Disable gallery/file picker.  
+  - Capture and preview image.  
+  - Allow retake.  
+- **Acceptance Criteria**: Only camera works; no gallery option; images captured successfully; retake possible.
+
+**Issue #12: Photo Upload to Supabase Storage**  
+- **Description**: Upload captured photos to Supabase Storage and save metadata.  
+- **Subtasks**:  
+  - Configure Supabase Storage bucket.  
+  - Upload files on save/submit.  
+  - Save metadata in `images` table.  
+  - Handle upload errors.  
+  - Generate public URLs.  
+- **Acceptance Criteria**: Photos upload to Storage; metadata saved; URLs accessible; no base64 storage.
+
+**Issue #13: Receipt Image Handling**  
+- **Description**: Extend photo capture for payment receipts.  
+- **Subtasks**:  
+  - Add receipt capture to payment screens.  
+  - Upload receipts similarly.  
+  - Link to payment entries.  
+  - Preview receipts in UI.  
+- **Acceptance Criteria**: Receipts captured/uploaded; linked correctly; viewable in app.
+
+#### Prarthana's Tasks
+**Issue #14: Manager/Admin Dashboard Screens**  
+- **Description**: Build dashboards with analytics, charts, and user management.  
+- **Subtasks**:  
+  - Create `ManagerDashboardScreen`: pending shifts, approvals.  
+  - Create `AdminDashboardScreen`: charts, snapshot.  
+  - Implement charts using Flutter charts library.  
+  - Add filter options.  
+- **Acceptance Criteria**: Dashboards load data; charts render; filters work; role-specific content.
+
+**Issue #15: User Management and Settings**  
+- **Description**: Screens for managing users, roles, and app settings.  
+- **Subtasks**:  
+  - Create `UserManagementScreen`: list/add/edit users.  
+  - Create `SettingsScreen`: theme, radius config.  
+  - Integrate with Supabase for CRUD.  
+  - Handle permissions.  
+- **Acceptance Criteria**: Users can be managed; settings persist; only admins access.
+
+**Issue #16: Review Flow and Reports**  
+- **Description**: Implement shift review, approvals, and report generation.  
+- **Subtasks**:  
+  - Add approval/reject buttons.  
+  - Create `ReportsScreen`: export data.  
+  - Handle status updates.  
+  - Generate PDF reports.  
+- **Acceptance Criteria**: Reviews work; statuses update; reports exportable.
+
+**Issue #17: Testing, QA, and Documentation**  
+- **Description**: Ensure app quality and document the project.  
+- **Subtasks**:  
+  - Write unit tests for key functions.  
+  - Perform QA on all screens.  
+  - Update README with setup/install.  
+  - Document API endpoints.  
+- **Acceptance Criteria**: Tests pass; no critical bugs; docs complete; app ready for release.
+
+### 2. Supabase Table Schema and RLS Policy Draft
+
+#### Table Schema (SQL)
+Run this in Supabase SQL Editor to create tables:
+
+```sql
+-- Users table
+CREATE TABLE users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  role TEXT NOT NULL CHECK (role IN ('DSM', 'MANAGER', 'ADMIN')),
+  name TEXT NOT NULL,
+  dsm_code TEXT UNIQUE,
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Shifts table
+CREATE TABLE shifts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  dsm_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  shift_date DATE NOT NULL,
+  time_in TIMESTAMP NOT NULL,
+  time_out TIMESTAMP,
+  shift_number INTEGER NOT NULL,
+  qr_scanner_no TEXT,
+  status TEXT DEFAULT 'DRAFT' CHECK (status IN ('DRAFT', 'SUBMITTED')),
+  total_sales DECIMAL DEFAULT 0,
+  total_collected DECIMAL DEFAULT 0,
+  difference DECIMAL DEFAULT 0,
+  location_lat DECIMAL,
+  location_lng DECIMAL,
+  location_status TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_shifts_dsm_date ON shifts(dsm_id, shift_date);
+
+-- Nozzle entries
+CREATE TABLE nozzle_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  shift_id UUID REFERENCES shifts(id) ON DELETE CASCADE,
+  point_no INTEGER NOT NULL,
+  fuel_type TEXT CHECK (fuel_type IN ('HSD', 'MS')),
+  opening_reading DECIMAL NOT NULL,
+  closing_reading DECIMAL NOT NULL,
+  rate DECIMAL NOT NULL,
+  pump_test_liters DECIMAL DEFAULT 0,
+  own_use_liters DECIMAL DEFAULT 0,
+  dispensed_qty DECIMAL,
+  effective_qty DECIMAL,
+  amount DECIMAL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_nozzle_shift ON nozzle_entries(shift_id);
+
+-- Cash drops
+CREATE TABLE cash_drops (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  shift_id UUID REFERENCES shifts(id) ON DELETE CASCADE,
+  den500 INTEGER DEFAULT 0,
+  den200 INTEGER DEFAULT 0,
+  den100 INTEGER DEFAULT 0,
+  den50 INTEGER DEFAULT 0,
+  den20 INTEGER DEFAULT 0,
+  den10 INTEGER DEFAULT 0,
+  coins DECIMAL DEFAULT 0,
+  total_amount DECIMAL NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_cash_shift ON cash_drops(shift_id);
+
+-- Payment entries (generic for QR, card, fleet, party)
+CREATE TABLE payment_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  shift_id UUID REFERENCES shifts(id) ON DELETE CASCADE,
+  type TEXT CHECK (type IN ('QR', 'CARD', 'FLEET', 'PARTY_CREDIT')),
+  amount DECIMAL NOT NULL,
+  card_type TEXT CHECK (card_type IN ('DEBIT', 'CREDIT')),
+  party_name TEXT,
+  receipt_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_payment_shift ON payment_entries(shift_id);
+
+-- MDU trips
+CREATE TABLE mdu_trips (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  dsm_id UUID REFERENCES users(id) ON DELETE CASCADE,
+  trip_date DATE NOT NULL,
+  opening_time TIMESTAMP NOT NULL,
+  closing_time TIMESTAMP,
+  vehicle_no TEXT NOT NULL,
+  opening_meter DECIMAL,
+  closing_meter DECIMAL,
+  status TEXT DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'CLOSED')),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_mdu_dsm_date ON mdu_trips(dsm_id, trip_date);
+
+-- MDU clients
+CREATE TABLE mdu_clients (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  trip_id UUID REFERENCES mdu_trips(id) ON DELETE CASCADE,
+  client_name TEXT NOT NULL,
+  qty DECIMAL NOT NULL,
+  rate DECIMAL NOT NULL,
+  amount DECIMAL NOT NULL,
+  payment_mode TEXT CHECK (payment_mode IN ('CASH', 'ONLINE', 'CREDIT')),
+  receipt_url TEXT,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_client_trip ON mdu_clients(trip_id);
+
+-- MDU EOD confirms
+CREATE TABLE mdu_eod_confirms (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  eod_date DATE UNIQUE NOT NULL,
+  total_trips INTEGER NOT NULL,
+  total_clients INTEGER NOT NULL,
+  total_sales DECIMAL NOT NULL,
+  cash_total DECIMAL NOT NULL,
+  online_total DECIMAL NOT NULL,
+  credit_total DECIMAL NOT NULL,
+  confirmed_by UUID REFERENCES users(id),
+  confirmed_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_eod_confirmed ON mdu_eod_confirms(confirmed_by);
+
+-- Images
+CREATE TABLE images (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  entity_type TEXT NOT NULL,
+  entity_id UUID NOT NULL,
+  storage_path TEXT NOT NULL,
+  public_url TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+CREATE INDEX idx_images_entity ON images(entity_type, entity_id);
+```
+
+#### RLS Policies Draft
+Enable RLS on all tables, then apply these policies. Assume `auth.uid()` matches `users.id`.
+
+- **Users**: Only ADMIN can read/write all; others see nothing.
+- **Shifts**: DSM sees own; MANAGER/ADMIN see all.
+- **Nozzle/Cash/Payment**: Same as shifts.
+- **MDU**: DSM sees own trips; MANAGER/ADMIN see all.
+- **Images**: Linked to entity access.
+
+Example policies (repeat pattern for each table):
+
+```sql
+-- Enable RLS
+ALTER TABLE shifts ENABLE ROW LEVEL SECURITY;
+
+-- DSM policy: own shifts
+CREATE POLICY "DSM own shifts" ON shifts
+  FOR ALL USING (auth.uid() = dsm_id AND EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND role = 'DSM'));
+
+-- MANAGER policy: all shifts
+CREATE POLICY "MANAGER all shifts" ON shifts
+  FOR ALL USING (EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND role = 'MANAGER'));
+
+-- ADMIN policy: all shifts
+CREATE POLICY "ADMIN all shifts" ON shifts
+  FOR ALL USING (EXISTS (SELECT 1 FROM users WHERE id = auth.uid() AND role = 'ADMIN'));
+
+-- Similar for other tables, adjusting for ownership (e.g., shift_id -> dsm_id).
+```You've used 68% of your session rate limit. Your session rate limit will reset on April 25 at 4:44 AM. [Learn More](https://aka.ms/github-copilot-rate-limit-error)
