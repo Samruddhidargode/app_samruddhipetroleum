@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import LoadingSplash from "@/components/LoadingSplash";
+import { AdminProvider } from "@/contexts/AdminContext";
 import { SessionProvider } from "@/contexts/SessionContext";
 import { ShiftProvider } from "@/contexts/ShiftContext";
 
@@ -35,6 +36,12 @@ function RootLayoutNav() {
       <Stack.Screen name="shift-submitted" />
       <Stack.Screen name="shift-history" />
       <Stack.Screen name="dashboard" />
+      <Stack.Screen name="admin-home" />
+      <Stack.Screen name="admin-shifts" />
+      <Stack.Screen name="admin-shift-detail" />
+      <Stack.Screen name="admin-analytics" />
+      <Stack.Screen name="admin-dsms" />
+      <Stack.Screen name="admin-settings" />
     </Stack>
   );
 }
@@ -65,13 +72,15 @@ export default function RootLayout() {
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <SessionProvider>
-            <ShiftProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <KeyboardProvider>
-                  {showAppSplash ? <LoadingSplash /> : <RootLayoutNav />}
-                </KeyboardProvider>
-              </GestureHandlerRootView>
-            </ShiftProvider>
+            <AdminProvider>
+              <ShiftProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <KeyboardProvider>
+                    {showAppSplash ? <LoadingSplash /> : <RootLayoutNav />}
+                  </KeyboardProvider>
+                </GestureHandlerRootView>
+              </ShiftProvider>
+            </AdminProvider>
           </SessionProvider>
         </QueryClientProvider>
       </ErrorBoundary>

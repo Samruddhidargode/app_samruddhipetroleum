@@ -67,6 +67,8 @@ export default function LoginScreen() {
 
       if (role === "DSM") {
         router.replace("/start-shift");
+      } else if (role === "ADMIN") {
+        router.replace("/admin-home");
       } else {
         router.replace("/dashboard");
       }

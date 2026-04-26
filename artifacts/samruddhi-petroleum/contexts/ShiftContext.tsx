@@ -52,11 +52,17 @@ export type ShiftDraft = {
   collections: Collections;
 };
 
+export type ShiftStatus = "pending" | "approved" | "rejected";
+
 export type ShiftSnapshot = ShiftDraft & {
   submittedAt: number;
   totalSales: number;
   totalCollections: number;
   difference: number;
+  status: ShiftStatus;
+  reviewedBy?: string;
+  reviewedAt?: number;
+  reviewNote?: string;
 };
 
 type ShiftContextValue = {
@@ -75,6 +81,13 @@ type ShiftContextValue = {
   updateCredit: (id: string, patch: Partial<CreditEntry>) => void;
   removeCredit: (id: string) => void;
   submitShift: () => Promise<ShiftSnapshot | null>;
+  reviewShift: (
+    id: string,
+    decision: "approved" | "rejected",
+    reviewer: string,
+    note?: string,
+  ) => void;
+  getShift: (id: string) => ShiftSnapshot | null;
 };
 
 const DRAFT_KEY = "samruddhi.shift.draft.v2";
@@ -122,7 +135,10 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
           setDraft(parsed);
         }
         if (rawHistory) {
-          setHistory(JSON.parse(rawHistory) as ShiftSnapshot[]);
+          const list = JSON.parse(rawHistory) as ShiftSnapshot[];
+          setHistory(
+            list.map((s) => ({ ...s, status: s.status ?? "pending" })),
+          );
         }
       } catch {
         // ignore
@@ -283,6 +299,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
         totalSales,
         totalCollections,
         difference: totalSales - totalCollections,
+        status: "pending",
       };
       return null;
     });
@@ -291,6 +308,30 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     }
     return snap;
   }, []);
+
+  const reviewShift = useCallback<ShiftContextValue["reviewShift"]>(
+    (id, decision, reviewer, note) => {
+      setHistory((h) =>
+        h.map((s) =>
+          s.meta.shiftId === id
+            ? {
+                ...s,
+                status: decision,
+                reviewedBy: reviewer,
+                reviewedAt: Date.now(),
+                reviewNote: note,
+              }
+            : s,
+        ),
+      );
+    },
+    [],
+  );
+
+  const getShift = useCallback<ShiftContextValue["getShift"]>(
+    (id) => history.find((s) => s.meta.shiftId === id) ?? null,
+    [history],
+  );
 
   const value = useMemo<ShiftContextValue>(
     () => ({
@@ -307,6 +348,8 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       updateCredit,
       removeCredit,
       submitShift,
+      reviewShift,
+      getShift,
     }),
     [
       draft,
@@ -322,6 +365,8 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
       updateCredit,
       removeCredit,
       submitShift,
+      reviewShift,
+      getShift,
     ],
   );
 
