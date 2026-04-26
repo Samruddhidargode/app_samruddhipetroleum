@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { LinearGradient } from "expo-linear-gradient";
+import { useRouter } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   Animated,
@@ -15,8 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
-
-type Role = "DSM" | "MANAGER" | "ADMIN";
+import type { Role } from "@/contexts/SessionContext";
 
 type RoleOption = {
   id: Role;
@@ -49,6 +49,7 @@ const ROLES: RoleOption[] = [
 export default function HomeScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const [selected, setSelected] = useState<Role | null>(null);
 
   const fade = useRef(new Animated.Value(0)).current;
@@ -81,6 +82,7 @@ export default function HomeScreen() {
     if (Platform.OS !== "web") {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     }
+    router.push({ pathname: "/login", params: { role: selected } });
   };
 
   const webTopInset = Platform.OS === "web" ? 67 : 0;

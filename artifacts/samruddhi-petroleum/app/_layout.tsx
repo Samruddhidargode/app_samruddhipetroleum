@@ -16,6 +16,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import LoadingSplash from "@/components/LoadingSplash";
+import { SessionProvider } from "@/contexts/SessionContext";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -23,8 +24,11 @@ const queryClient = new QueryClient();
 
 function RootLayoutNav() {
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, animation: "slide_from_right" }}>
       <Stack.Screen name="index" />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="start-shift" />
+      <Stack.Screen name="dashboard" />
     </Stack>
   );
 }
@@ -54,11 +58,13 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <KeyboardProvider>
-              {showAppSplash ? <LoadingSplash /> : <RootLayoutNav />}
-            </KeyboardProvider>
-          </GestureHandlerRootView>
+          <SessionProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <KeyboardProvider>
+                {showAppSplash ? <LoadingSplash /> : <RootLayoutNav />}
+              </KeyboardProvider>
+            </GestureHandlerRootView>
+          </SessionProvider>
         </QueryClientProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
