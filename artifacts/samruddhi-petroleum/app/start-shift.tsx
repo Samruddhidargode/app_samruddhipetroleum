@@ -1,10 +1,8 @@
 import { Feather } from "@expo/vector-icons";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
 import React, { useMemo, useState } from "react";
 import {
-  Alert,
   Image,
   Platform,
   Pressable,
@@ -18,40 +16,18 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useColors } from "@/hooks/useColors";
 import { useSession } from "@/contexts/SessionContext";
-
-const SHIFT_DRAFT_KEY = "samruddhi.shift.draft.v1";
-
-type ShiftDraft = {
-  shiftId: string;
-  dsmId: string;
-  dateIn: string;
-  timeIn: string;
-  shiftNumber: 1 | 2 | 3;
-  qrScannerNo: string;
-  startedAt: number;
-};
+import { useShift } from "@/contexts/ShiftContext";
 
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
-
 function formatToday(): string {
   const d = new Date();
   return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
 }
-
 function formatNow(): string {
   const d = new Date();
   return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
-}
-
-function genShiftId(): string {
-  return (
-    "SHIFT-" +
-    Date.now().toString(36).toUpperCase() +
-    "-" +
-    Math.random().toString(36).slice(2, 6).toUpperCase()
-  );
 }
 
 export default function StartShiftScreen() {
@@ -59,6 +35,7 @@ export default function StartShiftScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { user, logout } = useSession();
+  const { draft, startShift } = useShift();
 
   const [dateIn, setDateIn] = useState<string>(formatToday());
   const [timeIn, setTimeIn] = useState<string>(formatNow());
@@ -83,27 +60,21 @@ export default function StartShiftScreen() {
       if (Platform.OS !== "web") {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
-
-      const draft: ShiftDraft = {
-        shiftId: genShiftId(),
+      await startShift({
         dsmId: dsmLabel,
         dateIn,
         timeIn,
         shiftNumber,
         qrScannerNo: qrScannerNo.trim(),
-        startedAt: Date.now(),
-      };
-
-      await AsyncStorage.setItem(SHIFT_DRAFT_KEY, JSON.stringify(draft));
-
-      Alert.alert(
-        "Shift started",
-        `Shift ID: ${draft.shiftId}\nDSM: ${draft.dsmId}\nShift #${draft.shiftNumber}`,
-        [{ text: "OK" }],
-      );
+      });
+      router.replace("/nozzle-entry");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleResume = () => {
+    router.replace("/nozzle-entry");
   };
 
   const handleLogout = async () => {
@@ -170,6 +141,35 @@ export default function StartShiftScreen() {
             Confirm the shift details below to begin entry.
           </Text>
         </View>
+
+        {draft ? (
+          <Pressable
+            onPress={handleResume}
+            style={[
+              styles.resumeCard,
+              { borderColor: colors.primary, backgroundColor: colors.accent },
+            ]}
+            testID="resume-shift-btn"
+          >
+            <View style={{ flex: 1 }}>
+              <Text
+                style={[styles.resumeTitle, { color: colors.accentForeground }]}
+              >
+                Shift in progress
+              </Text>
+              <Text
+                style={[
+                  styles.resumeSubtitle,
+                  { color: colors.mutedForeground },
+                ]}
+              >
+                {draft.meta.shiftId} · Shift {draft.meta.shiftNumber} ·{" "}
+                {draft.nozzles.length} entries
+              </Text>
+            </View>
+            <Feather name="arrow-right" size={20} color={colors.primary} />
+          </Pressable>
+        ) : null}
 
         <View
           style={[
@@ -370,6 +370,19 @@ const styles = StyleSheet.create({
   },
   title: { fontFamily: "Inter_700Bold", fontSize: 24, letterSpacing: 0.2 },
   subtitle: { fontFamily: "Inter_400Regular", fontSize: 14, marginTop: 6 },
+
+  resumeCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 14,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    marginBottom: 16,
+  },
+  resumeTitle: { fontFamily: "Inter_700Bold", fontSize: 14 },
+  resumeSubtitle: { fontFamily: "Inter_500Medium", fontSize: 12, marginTop: 2 },
 
   card: {
     borderWidth: 1,
