@@ -30,6 +30,10 @@ function RootLayoutNav() {
       <Stack.Screen name="login" />
       <Stack.Screen name="start-shift" />
       <Stack.Screen name="nozzle-entry" />
+      <Stack.Screen name="collections" />
+      <Stack.Screen name="reconcile" />
+      <Stack.Screen name="shift-submitted" />
+      <Stack.Screen name="shift-history" />
       <Stack.Screen name="dashboard" />
     </Stack>
   );

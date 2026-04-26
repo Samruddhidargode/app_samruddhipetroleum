@@ -107,19 +107,39 @@ export default function StartShiftScreen() {
             />
           </View>
 
-          <Pressable
-            onPress={handleLogout}
-            hitSlop={12}
-            style={styles.logoutBtn}
-            testID="logout-btn"
-          >
-            <Feather name="log-out" size={16} color={colors.mutedForeground} />
-            <Text
-              style={[styles.logoutText, { color: colors.mutedForeground }]}
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Pressable
+              onPress={() => router.push("/shift-history")}
+              hitSlop={12}
+              style={styles.logoutBtn}
+              testID="history-btn"
             >
-              Sign out
-            </Text>
-          </Pressable>
+              <Feather name="clock" size={16} color={colors.mutedForeground} />
+              <Text
+                style={[styles.logoutText, { color: colors.mutedForeground }]}
+              >
+                History
+              </Text>
+            </Pressable>
+
+            <Pressable
+              onPress={handleLogout}
+              hitSlop={12}
+              style={styles.logoutBtn}
+              testID="logout-btn"
+            >
+              <Feather
+                name="log-out"
+                size={16}
+                color={colors.mutedForeground}
+              />
+              <Text
+                style={[styles.logoutText, { color: colors.mutedForeground }]}
+              >
+                Sign out
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.greetBlock}>

@@ -100,13 +100,17 @@ export default function NozzleEntryScreen() {
   };
 
   const handleNext = () => {
+    if (draft.nozzles.length === 0) {
+      Alert.alert(
+        "Add at least one entry",
+        "Tap Add Point to record a nozzle reading first.",
+      );
+      return;
+    }
     if (Platform.OS !== "web") {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
-    Alert.alert(
-      "Section A saved",
-      `Total Sales: ${formatINR(runningSales)}\nEntries: ${draft.nozzles.length}\n\nCash drops next.`,
-    );
+    router.push("/collections");
   };
 
   const handleBack = () => router.back();

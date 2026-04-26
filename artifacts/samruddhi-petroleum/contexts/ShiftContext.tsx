@@ -31,13 +31,37 @@ export type NozzleEntry = {
   createdAt: number;
 };
 
+export type CreditEntry = {
+  id: string;
+  customer: string;
+  amount: number | null;
+  createdAt: number;
+};
+
+export type Collections = {
+  cash: number | null;
+  upi: number | null;
+  card: number | null;
+  creditEntries: CreditEntry[];
+  notes: string;
+};
+
 export type ShiftDraft = {
   meta: ShiftMeta;
   nozzles: NozzleEntry[];
+  collections: Collections;
+};
+
+export type ShiftSnapshot = ShiftDraft & {
+  submittedAt: number;
+  totalSales: number;
+  totalCollections: number;
+  difference: number;
 };
 
 type ShiftContextValue = {
   draft: ShiftDraft | null;
+  history: ShiftSnapshot[];
   hydrated: boolean;
   startShift: (
     input: Omit<ShiftMeta, "shiftId" | "startedAt">,
@@ -46,9 +70,15 @@ type ShiftContextValue = {
   addNozzle: () => NozzleEntry | null;
   updateNozzle: (id: string, patch: Partial<NozzleEntry>) => void;
   removeNozzle: (id: string) => void;
+  updateCollections: (patch: Partial<Collections>) => void;
+  addCredit: () => CreditEntry | null;
+  updateCredit: (id: string, patch: Partial<CreditEntry>) => void;
+  removeCredit: (id: string) => void;
+  submitShift: () => Promise<ShiftSnapshot | null>;
 };
 
-const STORAGE_KEY = "samruddhi.shift.draft.v2";
+const DRAFT_KEY = "samruddhi.shift.draft.v2";
+const HISTORY_KEY = "samruddhi.shift.history.v1";
 
 function genId(prefix: string): string {
   return (
@@ -60,17 +90,40 @@ function genId(prefix: string): string {
   );
 }
 
+function emptyCollections(): Collections {
+  return {
+    cash: null,
+    upi: null,
+    card: null,
+    creditEntries: [],
+    notes: "",
+  };
+}
+
 const ShiftContext = createContext<ShiftContextValue | undefined>(undefined);
 
 export function ShiftProvider({ children }: { children: React.ReactNode }) {
   const [draft, setDraft] = useState<ShiftDraft | null>(null);
+  const [history, setHistory] = useState<ShiftSnapshot[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) setDraft(JSON.parse(raw) as ShiftDraft);
+        const [rawDraft, rawHistory] = await Promise.all([
+          AsyncStorage.getItem(DRAFT_KEY),
+          AsyncStorage.getItem(HISTORY_KEY),
+        ]);
+        if (rawDraft) {
+          const parsed = JSON.parse(rawDraft) as ShiftDraft;
+          if (!parsed.collections) {
+            parsed.collections = emptyCollections();
+          }
+          setDraft(parsed);
+        }
+        if (rawHistory) {
+          setHistory(JSON.parse(rawHistory) as ShiftSnapshot[]);
+        }
       } catch {
         // ignore
       } finally {
@@ -82,11 +135,16 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     if (draft) {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(draft)).catch(() => {});
+      AsyncStorage.setItem(DRAFT_KEY, JSON.stringify(draft)).catch(() => {});
     } else {
-      AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+      AsyncStorage.removeItem(DRAFT_KEY).catch(() => {});
     }
   }, [draft, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history)).catch(() => {});
+  }, [history, hydrated]);
 
   const startShift = useCallback<ShiftContextValue["startShift"]>(
     async (input) => {
@@ -95,7 +153,7 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
         shiftId: genId("SHIFT"),
         startedAt: Date.now(),
       };
-      setDraft({ meta, nozzles: [] });
+      setDraft({ meta, nozzles: [], collections: emptyCollections() });
       return meta;
     },
     [],
@@ -149,17 +207,122 @@ export function ShiftProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const updateCollections = useCallback<
+    ShiftContextValue["updateCollections"]
+  >((patch) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      return { ...prev, collections: { ...prev.collections, ...patch } };
+    });
+  }, []);
+
+  const addCredit = useCallback(() => {
+    let created: CreditEntry | null = null;
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const newEntry: CreditEntry = {
+        id: genId("CR"),
+        customer: "",
+        amount: null,
+        createdAt: Date.now(),
+      };
+      created = newEntry;
+      return {
+        ...prev,
+        collections: {
+          ...prev.collections,
+          creditEntries: [...prev.collections.creditEntries, newEntry],
+        },
+      };
+    });
+    return created;
+  }, []);
+
+  const updateCredit = useCallback<ShiftContextValue["updateCredit"]>(
+    (id, patch) => {
+      setDraft((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          collections: {
+            ...prev.collections,
+            creditEntries: prev.collections.creditEntries.map((c) =>
+              c.id === id ? { ...c, ...patch } : c,
+            ),
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const removeCredit = useCallback<ShiftContextValue["removeCredit"]>((id) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        collections: {
+          ...prev.collections,
+          creditEntries: prev.collections.creditEntries.filter(
+            (c) => c.id !== id,
+          ),
+        },
+      };
+    });
+  }, []);
+
+  const submitShift = useCallback<ShiftContextValue["submitShift"]>(async () => {
+    let snap: ShiftSnapshot | null = null;
+    setDraft((prev) => {
+      if (!prev) return prev;
+      const totalSales = computeRunningSales(prev.nozzles);
+      const totalCollections = computeTotalCollections(prev.collections);
+      snap = {
+        ...prev,
+        submittedAt: Date.now(),
+        totalSales,
+        totalCollections,
+        difference: totalSales - totalCollections,
+      };
+      return null;
+    });
+    if (snap) {
+      setHistory((h) => [snap as ShiftSnapshot, ...h]);
+    }
+    return snap;
+  }, []);
+
   const value = useMemo<ShiftContextValue>(
     () => ({
       draft,
+      history,
       hydrated,
       startShift,
       endShift,
       addNozzle,
       updateNozzle,
       removeNozzle,
+      updateCollections,
+      addCredit,
+      updateCredit,
+      removeCredit,
+      submitShift,
     }),
-    [draft, hydrated, startShift, endShift, addNozzle, updateNozzle, removeNozzle],
+    [
+      draft,
+      history,
+      hydrated,
+      startShift,
+      endShift,
+      addNozzle,
+      updateNozzle,
+      removeNozzle,
+      updateCollections,
+      addCredit,
+      updateCredit,
+      removeCredit,
+      submitShift,
+    ],
   );
 
   return (
@@ -184,4 +347,16 @@ export function computeNozzleTotals(entry: NozzleEntry) {
 
 export function computeRunningSales(nozzles: NozzleEntry[]) {
   return nozzles.reduce((sum, n) => sum + computeNozzleTotals(n).amount, 0);
+}
+
+export function computeCreditTotal(entries: CreditEntry[]) {
+  return entries.reduce((sum, e) => sum + (e.amount ?? 0), 0);
+}
+
+export function computeTotalCollections(c: Collections) {
+  const cash = c.cash ?? 0;
+  const upi = c.upi ?? 0;
+  const card = c.card ?? 0;
+  const credit = computeCreditTotal(c.creditEntries);
+  return cash + upi + card + credit;
 }
